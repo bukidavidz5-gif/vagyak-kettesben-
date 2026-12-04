@@ -1,0 +1,45 @@
+
+name: VAGYAK KETTESBEN APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository letöltése
+        uses: actions/checkout@v4
+
+      - name: Java beállítása
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Gradle beállítása
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: SDK telepítése
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: APK építése
+        run: gradle assembleDebug
+
+      - name: APK mentése
+        uses: actions/upload-artifact@v4
+        with:
+          name: VAGYAK-KETTESBEN-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          
